@@ -1,0 +1,11 @@
+-- Did the bus come, and how long was the real wait?
+-- Table: stop_times(route, shape_id, trip_id, stop_id, stop_sequence, due_at, vehicle_id, passed_at)
+-- One row per timetabled stop. Times are in seconds. passed_at is empty when no bus was seen passing,
+-- which can also mean a silent GPS or a bus still on its way when the recording ended.
+--
+-- 1. How late is each route on average, and how often is it more than 5 minutes late?
+-- 2. How many trips were never seen at any stop? Which rows near the end of a recording should you leave out?
+-- 3. How many seconds passed between one bus and the next, for each shape and stop?
+-- 4. If you walk up at a random moment, how long do you wait on average?
+--    It is not half the average gap. Try gaps of 1 minute and 19 minutes to see why.
+-- 5. How does that compare with the wait the timetable promised?

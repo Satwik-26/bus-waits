@@ -1,0 +1,38 @@
+name: Record a morning
+on:
+  schedule:
+    - cron: "47 21 * * *" # 05:47 in Malaysia, often starts later
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: How long to record
+        default: "240"
+permissions:
+  contents: write
+concurrency: record
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+      - run: python src/collect.py "$MINUTES"
+        env:
+          MINUTES: ${{ inputs.minutes || '240' }}
+      - name: Save the recording
+        if: always()
+        run: |
+          shopt -s nullglob
+          for f in data/recordings/*.csv; do gzip "$f"; done
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || (git commit -m "Record a morning" && git pull --rebase && git push)
+      - name: Match buses to the timetable
+        run: python src/passes.py

@@ -1,0 +1,5 @@
+duckdb
+gtfs-realtime-bindings
+numpy
+pandas
+pytest

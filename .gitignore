@@ -1,0 +1,3 @@
+data/stop_times.csv
+__pycache__/
+.pytest_cache/
