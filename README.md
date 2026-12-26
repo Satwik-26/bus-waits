@@ -24,7 +24,7 @@ python src/passes.py             # match every timetabled stop to the bus that c
 pytest
 ```
 
-GitHub Actions records every morning for four hours, from about 6am in Malaysia, and saves it in `data/recordings`. GitHub often starts scheduled jobs late, so the start time varies.
+GitHub Actions records every morning from 5:45 to 10:00 in Malaysia and saves it in `data/recordings`. GitHub can start scheduled jobs hours late, so several are set and the first one in time does the recording.
 
 ## How it fits together
 

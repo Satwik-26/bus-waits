@@ -1,7 +1,8 @@
 name: Record a morning
 on:
   schedule:
-    - cron: "47 21 * * *" # 05:47 in Malaysia, often starts later
+    # GitHub has started this up to 4 hours late, so try every hour and let the first run that fits do the recording
+    - cron: "17 16-21 * * *"
   workflow_dispatch:
     inputs:
       minutes:
@@ -13,20 +14,35 @@ concurrency: record
 jobs:
   record:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 350 # GitHub stops a job at 6 hours
     steps:
+      - name: Wait for 05:45 in Malaysia, or leave it to a later run
+        env:
+          ASKED: ${{ inputs.minutes }}
+        run: |
+          if [ -n "$ASKED" ]; then echo "MINUTES=$ASKED" >> "$GITHUB_ENV"; exit 0; fi
+          now=$(date +%s)
+          end=$(date -ud "02:00" +%s) # 10:00 in Malaysia
+          if [ "$now" -ge "$end" ]; then end=$((end + 86400)); fi
+          wait=$((end - 255 * 60 - now))
+          if [ "$wait" -gt 4500 ]; then echo "Too early or already over"; exit 0; fi
+          if [ "$wait" -gt 0 ]; then sleep "$wait"; fi
+          echo "MINUTES=$(((end - $(date +%s)) / 60))" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
+        if: env.MINUTES
       - uses: actions/setup-python@v5
+        if: env.MINUTES
         with:
           python-version: "3.13"
           cache: pip
       - run: pip install -r requirements.txt
+        if: env.MINUTES
       - run: pytest -q
+        if: env.MINUTES
       - run: python src/collect.py "$MINUTES"
-        env:
-          MINUTES: ${{ inputs.minutes || '240' }}
+        if: env.MINUTES
       - name: Save the recording
-        if: always()
+        if: always() && env.MINUTES
         run: |
           shopt -s nullglob
           for f in data/recordings/*.csv; do gzip "$f"; done
@@ -36,3 +52,4 @@ jobs:
           git diff --cached --quiet || (git commit -m "Record a morning" && git pull --rebase && git push)
       - name: Match buses to the timetable
         run: python src/passes.py
+        if: env.MINUTES
